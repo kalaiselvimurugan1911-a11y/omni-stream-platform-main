@@ -1,0 +1,36 @@
+###############################################
+# MediaMTX Configuration
+# For use as an optional WebRTC media server
+# https://github.com/bluenviron/mediamtx
+###############################################
+
+# ── General ─────────────────────────────────
+logLevel: info
+logDestinations: [stdout]
+
+# ── API ─────────────────────────────────────
+api: yes
+apiAddress: :9997
+
+# ── WebRTC ──────────────────────────────────
+webrtc: yes
+webrtcAddress: :8889
+webrtcEncryption: no
+
+# ICE servers for NAT traversal
+webrtcICEServers2:
+  - url: stun:stun.l.google.com:19302
+
+# ── RTSP (optional) ─────────────────────────
+rtsp: yes
+rtspAddress: :8554
+
+# ── HLS (optional) ──────────────────────────
+hls: yes
+hlsAddress: :8888
+
+# ── Path configuration ───────────────────────
+# Allow any path to be published and read without authentication
+paths:
+  all_others:
+    source: publisher

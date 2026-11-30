@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>StreamHub - Watch</title>
+    <link rel="stylesheet" th:href="@{/streamhub/style.css}">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand"><a th:href="@{/streamhub/dashboard}" style="color:inherit;text-decoration:none;">StreamHub</a></div>
+</header>
+
+<main class="watch-page">
+    <div th:if="${platform.name() == 'YOUTUBE'}" class="player-wrap">
+        <iframe
+            th:src="@{'https://www.youtube.com/embed/' + ${videoId} + '?autoplay=1'}"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+        </iframe>
+    </div>
+
+    <div th:if="${platform.name() == 'TWITCH'}" class="player-wrap">
+        <iframe
+            th:src="@{'https://player.twitch.tv/?channel=' + ${channel} + '&parent=' + ${twitchParent}}"
+            frameborder="0"
+            allowfullscreen="true"
+            scrolling="no">
+        </iframe>
+    </div>
+
+    <a th:href="@{/streamhub/dashboard}" class="back-link">&larr; Back to dashboard</a>
+</main>
+</body>
+</html>

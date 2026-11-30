@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>StreamHub - Login</title>
+    <link rel="stylesheet" th:href="@{/streamhub/style.css}">
+</head>
+<body class="auth-page">
+<div class="auth-card">
+    <h1>StreamHub</h1>
+    <p class="subtitle">Multi-platform live streaming dashboard</p>
+
+    <p th:if="${param.error}" class="msg error">Invalid username or password.</p>
+    <p th:if="${param.logout}" class="msg success">You've been logged out.</p>
+    <p th:if="${param.registered}" class="msg success">Account created - log in below.</p>
+
+    <form th:action="@{/streamhub/login}" method="post">
+        <label>Username</label>
+        <input type="text" name="username" required autofocus>
+        <label>Password</label>
+        <input type="password" name="password" required>
+        <button type="submit">Log In</button>
+    </form>
+
+    <p class="footer-link">No account? <a th:href="@{/streamhub/register}">Register</a></p>
+    <p class="demo-hint">Demo accounts: <code>demo/demo123</code> or <code>admin/admin123</code></p>
+</div>
+</body>
+</html>

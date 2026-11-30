@@ -1,0 +1,33 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/multicast_streaming?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: root
+    password: root
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+app:
+  jwt:
+    # Phase 1: replace this with a secure random secret (min 32+ chars) in real setups.
+    secret: "CHANGE_ME_TO_A_LONG_RANDOM_SECRET_1234567890"
+    expiresMinutes: 60
+  auth:
+    # If true: any new email+password can login, and the user will be auto-created on first login.
+    # Keep false in production.
+    autoRegister: false
+  seed:
+    # Auto-create users: user1..userN (user1@example.com, user2@example.com, ...)
+    userCount: 3
+    userEmailDomain: "example.com"
+    userPassword: "user123"
+    # Optional: create different password per user (use {i})
+    # Example: "pass{i}" => user1 password pass1, user2 password pass2, ...
+    userPasswordPattern: ""

@@ -1,0 +1,37 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:multicastdb;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=false
+    driverClassName: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+app:
+  auth:
+    # If true: any new email+password can login, and the user will be auto-created on first login.
+    # Set to false if you want ONLY manually created users to be able to login.
+    autoRegister: false
+  seed:
+    # Change this to automatically create more users:
+    # user1@example.com ... userN@example.com
+    # Set to 0 if you DON'T want any auto-generated users.
+    userCount: 0
+    userEmailDomain: "example.com"
+    # If you want different passwords for each user, use pattern with {i}
+    # Examples:
+    #   userPasswordPattern: "pass{i}"   -> pass1, pass2, ...
+    #   userPasswordPattern: "user{i}123"-> user1123, user2123, ...
+    userPasswordPattern: ""
+    # Fallback password if pattern is empty:
+    userPassword: "user123"

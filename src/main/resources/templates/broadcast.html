@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="description" content="Start a live video and audio broadcast. Share your camera with the world instantly."/>
+    <title>Broadcast Live — Live Broadcast System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>"/>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<div class="page">
+    <!-- ── Navbar ── -->
+    <nav class="navbar">
+        <a href="/" class="navbar-brand">
+            <div class="navbar-logo">📡</div>
+            <span class="navbar-title">LiveBroadcast</span>
+        </a>
+        <div class="navbar-links">
+            <span id="nav-status-badge" class="badge badge-waiting">⏳ Waiting</span>
+        </div>
+    </nav>
+
+    <!-- ── Main Broadcast Layout ── -->
+    <main class="broadcast-layout" style="padding-top: 1.5rem;">
+
+        <!-- Left: Video Preview -->
+        <div class="broadcast-preview-section">
+            <div class="section-title">
+                📷 Camera Preview
+                <span id="preview-label" class="badge badge-waiting" style="margin-left:auto;">Initializing...</span>
+            </div>
+
+            <!-- Video preview container -->
+            <div class="video-wrapper" id="preview-container">
+                <video id="local-video" autoplay muted playsinline></video>
+                <input type="file" id="video-file-input" accept="video/mp4, video/*" onchange="handleOfflineVideoSelected(event)" style="display: none;"/>
+
+                <!-- Overlay: top bar -->
+                <div class="video-overlay">
+                    <div class="video-overlay-top">
+                        <span id="live-badge-preview" class="badge badge-live hidden">LIVE</span>
+                        <span id="preview-viewer-chip" class="viewer-chip hidden">
+                            👥 <span id="preview-viewer-count">0</span> watching
+                        </span>
+                    </div>
+                    <div class="video-overlay-bottom"></div>
+                </div>
+
+                <!-- Placeholder when camera is off -->
+                <div class="video-placeholder" id="camera-placeholder">
+                    <div class="video-placeholder-icon">📷</div>
+                    <div class="video-placeholder-text">Camera not started</div>
+                    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; justify-content:center;">
+                        <button class="btn btn-primary" id="btn-enable-camera" onclick="enableCamera()">
+                            📷 Enable Camera &amp; Mic
+                        </button>
+                        <button class="btn btn-secondary" onclick="enableScreenShare()">
+                            🖥️ Share Screen
+                        </button>
+                        <button class="btn btn-secondary" onclick="triggerOfflineVideoSelect()">
+                            🎞️ Stream Offline Video
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action buttons row -->
+            <div class="broadcast-controls">
+                <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                    <button class="btn btn-secondary" id="btn-toggle-camera" onclick="toggleCamera()" disabled>
+                        📷 Camera On
+                    </button>
+                    <button class="btn btn-secondary" id="btn-toggle-mic" onclick="toggleMic()" disabled>
+                        🎤 Mic On
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Controls Panel -->
+        <div class="info-panel">
+
+            <!-- Broadcast Status Card -->
+            <div class="info-card">
+                <div class="info-card-title">Stream Status</div>
+                <div class="status-row">
+                    <div>
+                        <div class="stat-value" id="stat-viewers">0</div>
+                        <div class="stat-label">Live Viewers</div>
+                    </div>
+                    <span id="status-badge" class="badge badge-waiting">⏳ Waiting</span>
+                </div>
+                <div id="stream-id-display" class="hidden">
+                    <div class="stat-label" style="margin-bottom:4px;">Stream ID</div>
+                    <code style="
+                        font-size:0.9rem; color:var(--color-accent);
+                        background:var(--color-bg-2); padding:4px 8px;
+                        border-radius:var(--radius-sm); display:inline-block;
+                    " id="stream-id-text"></code>
+                </div>
+            </div>
+
+            <!-- Broadcast Link Card -->
+            <div class="info-card" id="link-card" style="display:none;">
+                <div class="info-card-title">Share This Link</div>
+                <div class="link-box">
+                    <span class="link-text" id="broadcast-link-text">—</span>
+                    <button
+                        class="btn btn-ghost btn-icon"
+                        id="btn-copy-link"
+                        onclick="copyBroadcastLink()"
+                        title="Copy link"
+                        style="padding:4px 10px; font-size:0.8rem;"
+                    >
+                        📋 Copy
+                    </button>
+                </div>
+                <p class="text-sm text-muted mt-sm">Share this link with anyone you want to watch.</p>
+            </div>
+
+            <!-- Control Buttons Card -->
+            <div class="info-card">
+                <div class="info-card-title">Broadcast Controls</div>
+
+                <!-- Start Broadcast -->
+                <button
+                    class="btn btn-primary"
+                    id="btn-start-broadcast"
+                    onclick="startBroadcast()"
+                    disabled
+                    style="width:100%; margin-bottom:0.75rem;"
+                >
+                    🔴 Start Broadcast
+                </button>
+
+                <!-- Stop Broadcast -->
+                <button
+                    class="btn btn-danger hidden"
+                    id="btn-stop-broadcast"
+                    onclick="confirmStopBroadcast()"
+                    style="width:100%; margin-bottom:0.75rem;"
+                >
+                    ⏹ Stop Broadcast
+                </button>
+
+                <!-- Copy Link shortcut -->
+                <button
+                    class="btn btn-secondary hidden"
+                    id="btn-copy-link-2"
+                    onclick="copyBroadcastLink()"
+                    style="width:100%;"
+                >
+                    🔗 Copy Broadcast Link
+                </button>
+            </div>
+
+            <!-- Tips Card -->
+            <div class="info-card" id="tips-card">
+                <div class="info-card-title">💡 Tips</div>
+                <ul style="list-style:none; display:flex; flex-direction:column; gap:0.5rem;">
+                    <li class="text-sm text-muted">✅ Allow camera &amp; microphone when prompted</li>
+                    <li class="text-sm text-muted">✅ Start broadcast, then copy the link</li>
+                    <li class="text-sm text-muted">✅ Viewers connect automatically via WebRTC</li>
+                    <li class="text-sm text-muted">✅ Use Stop Broadcast to end the stream</li>
+                    <li class="text-sm text-muted">
+                        🌍 For phone access: run <code style="background:var(--color-bg-2); padding:2px 6px; border-radius:4px;">start-global.bat</code>,
+                        open the <strong>public https:// page</strong>, start broadcast there, and share only that generated watch link
+                    </li>
+                    <li class="text-sm text-muted">
+                        ❌ Do not share <code style="background:var(--color-bg-2); padding:2px 6px; border-radius:4px;">localhost</code> or only the stream ID with phone users
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ── Stop Broadcast Confirmation Modal ── -->
+<div class="modal-overlay" id="stop-modal">
+    <div class="modal">
+        <div class="modal-title">⏹ Stop Broadcast?</div>
+        <p class="modal-message">
+            All <strong id="modal-viewer-count">0</strong> viewers will lose connection immediately.
+            Are you sure you want to end the live stream?
+        </p>
+        <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeStopModal()">Cancel</button>
+            <button class="btn btn-danger" id="btn-confirm-stop" onclick="stopBroadcast()">
+                Yes, Stop Broadcast
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- SockJS + STOMP client libraries (served from WebJars / CDN) -->
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+<!-- Broadcast logic -->
+<script th:src="@{/js/broadcast.js}"></script>
+</body>
+</html>

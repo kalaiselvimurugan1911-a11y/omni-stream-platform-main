@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>StreamHub - Register</title>
+    <link rel="stylesheet" th:href="@{/streamhub/style.css}">
+</head>
+<body class="auth-page">
+<div class="auth-card">
+    <h1>Create Account</h1>
+    <p th:if="${error}" class="msg error" th:text="${error}"></p>
+
+    <form th:action="@{/streamhub/register}" method="post">
+        <label>Username</label>
+        <input type="text" name="username" required autofocus>
+        <label>Password</label>
+        <input type="password" name="password" required minlength="4">
+        <button type="submit">Register</button>
+    </form>
+
+    <p class="footer-link">Already have an account? <a th:href="@{/streamhub/login}">Log in</a></p>
+</div>
+</body>
+</html>

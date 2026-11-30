@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>StreamHub Dashboard</title>
+    <link rel="stylesheet" th:href="@{/streamhub/style.css}">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">StreamHub</div>
+    <div class="user-info">
+        <span sec:authentication="name"></span>
+        <form th:action="@{/logout}" method="post" style="display:inline">
+            <button type="submit" class="link-btn">Logout</button>
+        </form>
+    </div>
+</header>
+
+<div th:unless="${anySourceConfigured}" class="banner warning">
+    No streaming API keys are configured yet, so no live results will show.
+    Add real values for <code>youtube.api.key</code> and/or <code>twitch.client.id</code> /
+    <code>twitch.client.secret</code> in <code>application.properties</code> (or as environment
+    variables) and restart the app.
+</div>
+<div th:if="${anySourceConfigured}" class="banner info">
+    Connected sources: <span th:text="${#strings.listJoin(configuredPlatforms, ', ')}"></span>
+</div>
+
+<nav class="tabs">
+    <a th:each="cat : ${categories}"
+       th:href="@{/streamhub/dashboard(category=${cat})}"
+       th:text="${cat}"
+       th:classappend="${cat == selectedCategory} ? ' active' : ''"
+       class="tab"></a>
+</nav>
+
+<main class="stream-grid" th:if="${not #lists.isEmpty(streams)}">
+    <a th:each="s : ${streams}" th:href="@{/streamhub/watch(platform=${s.platform}, videoId=${s.videoId}, channel=${s.channelLogin})}" class="stream-card">
+        <div class="thumb-wrap">
+            <img th:src="${s.thumbnailUrl}" alt="thumbnail" onerror="this.style.display='none'">
+            <span class="platform-badge" th:classappend="${s.platform.name().toLowerCase()}" th:text="${s.platform}"></span>
+            <span class="live-badge">LIVE</span>
+        </div>
+        <div class="stream-meta">
+            <p class="stream-title" th:text="${s.title}"></p>
+            <p class="stream-channel" th:text="${s.channelName}"></p>
+            <p class="stream-viewers" th:if="${s.viewerCount > 0}" th:text="${s.viewerCount} + ' viewers'"></p>
+        </div>
+    </a>
+</main>
+
+<p class="empty-state" th:if="${#lists.isEmpty(streams)}">
+    No live streams found for <strong th:text="${selectedCategory}"></strong> right now.
+    Try another category, or check back later.
+</p>
+
+</body>
+</html>

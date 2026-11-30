@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>User Login</title>
+    <link rel="stylesheet" href="/multicast/css/styles.css" />
+    <script src="/multicast/js/app.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <h1>User Login</h1>
+      <p class="muted">
+        Default: <code>user1@example.com</code> (or user2/user3) / <code>user123</code>
+      </p>
+
+      <div class="panel">
+        <label>Email</label>
+        <input id="email" placeholder="user1@example.com" />
+        <label>Password</label>
+        <input id="password" type="password" placeholder="user123" />
+        <button id="btn">Login</button>
+        <p id="msg"></p>
+      </div>
+    </div>
+
+    <script>
+      const btn = App.qs("btn");
+      const msg = App.qs("msg");
+      btn.onclick = async () => {
+        btn.disabled = true;
+        App.showMsg(msg, "", "");
+        const username = App.qs("email").value.trim();
+        const password = App.qs("password").value;
+        const r = await App.api("/api/auth/user/login", { method: "POST", json: { username, password } });
+        btn.disabled = false;
+        if (!r.data?.success) return App.showMsg(msg, r.data?.message || "Login failed", "error");
+        App.setToken(r.data.data.token);
+        location.href = "/multicast/viewer.html";
+      };
+    </script>
+  </body>
+</html>

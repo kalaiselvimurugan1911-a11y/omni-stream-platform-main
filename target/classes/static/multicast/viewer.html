@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>User Viewer</title>
+    <link rel="stylesheet" href="/multicast/css/styles.css" />
+    <script src="/multicast/js/app.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <div class="row">
+        <h1 style="flex: 2">User Viewer</h1>
+        <button id="logout" style="flex: 1">Logout</button>
+      </div>
+      <p class="muted">Phase 1: shows available content metadata (title + filepath).</p>
+
+      <div class="panel">
+        <div class="row">
+          <button id="refresh">Refresh Content</button>
+          <button id="clear">Clear Output</button>
+        </div>
+        <p id="msg"></p>
+        <pre id="out"></pre>
+      </div>
+    </div>
+
+    <script>
+      App.qs("logout").onclick = () => {
+        App.clearToken();
+        location.href = "/multicast/index.html";
+      };
+
+      App.qs("clear").onclick = () => {
+        App.qs("out").textContent = "";
+        App.showMsg(App.qs("msg"), "", "");
+      };
+
+      App.qs("refresh").onclick = async () => {
+        const msg = App.qs("msg");
+        const out = App.qs("out");
+        App.showMsg(msg, "", "");
+        const r = await App.api("/api/user/content");
+        if (!r.data?.success) return App.showMsg(msg, r.data?.message || "Failed", "error");
+        out.textContent = JSON.stringify(r.data.data, null, 2);
+        App.showMsg(msg, "Loaded " + r.data.data.length + " item(s)", "success");
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="/multicast/css/styles.css" />
+    <script src="/multicast/js/app.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <div class="row">
+        <h1 style="flex: 2">Admin Dashboard</h1>
+        <button id="logout" style="flex: 1">Logout</button>
+      </div>
+      <p class="muted">Phase 1: upload is metadata only (title + filepath).</p>
+
+      <div class="panel">
+        <h2 style="margin-top: 0">Upload Content (metadata)</h2>
+        <label>Title</label>
+        <input id="title" placeholder="Movie / Lecture / Live feed name" />
+        <label>File path (or URL)</label>
+        <input id="filepath" placeholder="/files/demo.mp4" />
+        <button id="save">Save</button>
+        <p id="msg"></p>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin-top: 0">Distribution</h2>
+        <div class="row">
+          <button id="start">Start Distribution</button>
+          <button id="stop">Stop Distribution</button>
+        </div>
+        <p class="muted">These endpoints are stubs in Phase 1.</p>
+        <p id="distMsg"></p>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin-top: 0">Create User</h2>
+        <p class="muted">Create multiple users here (example: user4@example.com).</p>
+        <label>Name</label>
+        <input id="uname" placeholder="User 4" />
+        <label>Email</label>
+        <input id="uemail" placeholder="user4@example.com" />
+        <label>Password</label>
+        <input id="upass" type="password" placeholder="user123" />
+        <button id="ucreate">Create User</button>
+        <button id="ulist">List Users</button>
+        <p id="userMsg"></p>
+        <pre id="userOut"></pre>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin-top: 0">Bulk Create Users</h2>
+        <p class="muted">
+          Paste one user per line in this format:
+          <code>Name,email,password</code>
+          (example: <code>User 4,user4@example.com,pass4</code>)
+        </p>
+        <textarea id="bulk" rows="8" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #213055; background: #0f1730; color: #e8eefc; box-sizing: border-box;"></textarea>
+        <button id="bulkBtn">Create All</button>
+        <p id="bulkMsg"></p>
+      </div>
+    </div>
+
+    <script>
+      App.qs("logout").onclick = () => {
+        App.clearToken();
+        location.href = "/multicast/index.html";
+      };
+
+      App.qs("save").onclick = async () => {
+        const msg = App.qs("msg");
+        App.showMsg(msg, "", "");
+        const title = App.qs("title").value.trim();
+        const filepath = App.qs("filepath").value.trim();
+        const r = await App.api("/api/admin/content", { method: "POST", json: { title, filepath } });
+        if (!r.data?.success) return App.showMsg(msg, r.data?.message || "Failed", "error");
+        App.showMsg(msg, "Saved: " + JSON.stringify(r.data.data), "success");
+      };
+
+      App.qs("start").onclick = async () => {
+        const el = App.qs("distMsg");
+        const r = await App.api("/api/admin/distribution/start", { method: "POST" });
+        App.showMsg(el, r.data?.message || "OK", r.data?.success ? "success" : "error");
+      };
+
+      App.qs("stop").onclick = async () => {
+        const el = App.qs("distMsg");
+        const r = await App.api("/api/admin/distribution/stop", { method: "POST" });
+        App.showMsg(el, r.data?.message || "OK", r.data?.success ? "success" : "error");
+      };
+
+      App.qs("ucreate").onclick = async () => {
+        const msg = App.qs("userMsg");
+        const out = App.qs("userOut");
+        App.showMsg(msg, "", "");
+        const name = App.qs("uname").value.trim();
+        const email = App.qs("uemail").value.trim();
+        const password = App.qs("upass").value;
+        const r = await App.api("/api/admin/users", { method: "POST", json: { name, email, password } });
+        if (!r.data?.success) return App.showMsg(msg, r.data?.message || "Failed", "error");
+        App.showMsg(msg, "Created user: " + email, "success");
+        out.textContent = JSON.stringify(r.data.data, null, 2);
+      };
+
+      App.qs("ulist").onclick = async () => {
+        const msg = App.qs("userMsg");
+        const out = App.qs("userOut");
+        App.showMsg(msg, "", "");
+        const r = await App.api("/api/admin/users");
+        if (!r.data?.success) return App.showMsg(msg, r.data?.message || "Failed", "error");
+        App.showMsg(msg, "Loaded " + r.data.data.length + " user(s)", "success");
+        out.textContent = JSON.stringify(r.data.data, null, 2);
+      };
+
+      App.qs("bulkBtn").onclick = async () => {
+        const msg = App.qs("bulkMsg");
+        App.showMsg(msg, "", "");
+        const text = App.qs("bulk").value.trim();
+        if (!text) return App.showMsg(msg, "Please paste users first", "error");
+
+        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const users = [];
+        for (const line of lines) {
+          const parts = line.split(",").map((p) => p.trim());
+          if (parts.length < 3) continue;
+          const [name, email, password] = parts;
+          users.push({ name, email, password });
+        }
+        if (users.length === 0) return App.showMsg(msg, "No valid lines found", "error");
+
+        const r = await App.api("/api/admin/users/bulk", { method: "POST", json: users });
+        if (!r.data?.success) return App.showMsg(msg, r.data?.message || "Failed", "error");
+        App.showMsg(msg, r.data.message || ("Created " + (r.data.data?.length || 0) + " user(s)"), "success");
+      };
+    </script>
+  </body>
+</html>

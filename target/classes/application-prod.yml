@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    # URL will be overridden by docker-compose environment variables
+    url: jdbc:mysql://localhost:3306/multicast_streaming?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: root
+    password: root
+  jpa:
+    hibernate:
+      ddl-auto: update # Note: In a real enterprise setup, use 'validate' and Flyway/Liquibase
+    properties:
+      hibernate:
+        format_sql: false
+    show-sql: false
+
+app:
+  jwt:
+    # Secure random secret, usually provided via env variable
+    secret: ${APP_JWT_SECRET:change_me_in_production_with_a_secure_random_key_12345}
+    expiresMinutes: 1440 # 24 hours
+  auth:
+    autoRegister: false # Prevent anyone from registering as an admin
+  seed:
+    userCount: 0 # Disable mock user seeding in production

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="/multicast/css/styles.css" />
+    <script src="/multicast/js/app.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Admin Login</h1>
+      <p class="muted">Default: <code>admin</code> / <code>admin123</code></p>
+
+      <div class="panel">
+        <label>Username</label>
+        <input id="username" placeholder="admin" />
+        <label>Password</label>
+        <input id="password" type="password" placeholder="admin123" />
+        <button id="btn">Login</button>
+        <p id="msg"></p>
+      </div>
+    </div>
+
+    <script>
+      const btn = App.qs("btn");
+      const msg = App.qs("msg");
+
+      btn.onclick = async () => {
+        btn.disabled = true;
+        App.showMsg(msg, "", "");
+        const username = App.qs("username").value.trim();
+        const password = App.qs("password").value;
+        const r = await App.api("/api/auth/admin/login", { method: "POST", json: { username, password } });
+        btn.disabled = false;
+        if (!r.data?.success) return App.showMsg(msg, r.data?.message || "Login failed", "error");
+        App.setToken(r.data.data.token);
+        location.href = "/multicast/admin-dashboard.html";
+      };
+    </script>
+  </body>
+</html>

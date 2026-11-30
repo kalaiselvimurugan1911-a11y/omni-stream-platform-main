@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="description" content="Unified streaming dashboard for camera broadcasting, StreamHub discovery, and multicast administration."/>
+    <title>Unified Streaming Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>"/>
+</head>
+<body>
+
+<!-- Background grid overlay -->
+<div class="bg-grid"></div>
+
+<div class="page">
+    <!-- ── Navbar ── -->
+    <nav class="navbar">
+        <a href="/" class="navbar-brand">
+            <div class="navbar-logo">📡</div>
+            <span class="navbar-title">Unified Streaming Dashboard</span>
+        </a>
+        <div class="navbar-links">
+            <a href="/streamhub/login" class="btn btn-secondary">StreamHub</a>
+            <a href="/multicast/admin-login.html" class="btn btn-secondary">Admin Portal</a>
+            <a href="/broadcast" class="btn btn-primary">Go Live</a>
+        </div>
+    </nav>
+
+    <!-- ── Hero Section ── -->
+    <section class="hero">
+        <!-- Ambient glow -->
+        <div class="hero-glow"></div>
+
+        <div class="hero-badge animate-fade-up">
+            <span>⚡</span> Final Project Dashboard
+        </div>
+
+        <h1 class="animate-fade-up animate-delay-1">
+            One Platform for<br/>
+            <span class="gradient-text">All Streaming Modes</span>
+        </h1>
+
+        <p class="hero-sub animate-fade-up animate-delay-2">
+            This final project supports direct camera broadcasting, StreamHub multi-source discovery,
+            and multicast admin management in one application.
+        </p>
+
+        <!-- Choice Cards -->
+        <div class="hero-actions animate-fade-up animate-delay-3">
+            <a href="/broadcast" class="hero-card" id="btn-go-broadcast">
+                <div class="hero-card-icon">🎥</div>
+                <div class="hero-card-title">Direct Camera</div>
+                <div class="hero-card-desc">Start real-time camera or screen broadcast and share the watch link</div>
+            </a>
+            <a href="/streamhub/login" class="hero-card" id="btn-go-streamhub">
+                <div class="hero-card-icon">📺</div>
+                <div class="hero-card-title">StreamHub</div>
+                <div class="hero-card-desc">Browse live YouTube and Twitch streams by category in a dedicated multi-source dashboard</div>
+            </a>
+            <a href="/multicast/admin-login.html" class="hero-card" id="btn-go-admin">
+                <div class="hero-card-icon">🛠️</div>
+                <div class="hero-card-title">Admin Portal</div>
+                <div class="hero-card-desc">Login to admin dashboard and manage users, content, and distribution</div>
+            </a>
+        </div>
+
+        <!-- Watch Input Section -->
+        <div class="card animate-fade-up animate-delay-4" id="watch-input"
+             style="margin-top:2rem; padding:1.5rem; max-width:480px; width:100%;">
+            <p class="text-muted text-sm" style="margin-bottom:0.75rem;">
+                Have a stream link? Enter the stream ID below:
+            </p>
+            <div style="display:flex; gap:0.75rem; align-items:center;">
+                <input
+                    type="text"
+                    id="watch-stream-id"
+                    placeholder="e.g. stream-1234"
+                    style="
+                        flex:1; background:var(--color-bg-2); border:1px solid var(--color-border);
+                        border-radius:var(--radius-full); padding:0.6rem 1rem; color:var(--text-primary);
+                        font-family:var(--font-family); font-size:0.9rem; outline:none;
+                        transition: border-color 0.2s;
+                    "
+                    onkeydown="if(event.key==='Enter') goWatch()"
+                    onfocus="this.style.borderColor='var(--color-primary)'"
+                    onblur="this.style.borderColor='var(--color-border)'"
+                />
+                <button class="btn btn-primary" onclick="goWatch()" id="btn-watch-go">
+                    Watch →
+                </button>
+            </div>
+        </div>
+
+        <!-- Feature highlights -->
+        <div class="hero-features animate-fade-up animate-delay-4">
+            <div class="feature-item"><span>🎥</span> Camera Streaming</div>
+            <div class="feature-item"><span>📺</span> StreamHub Discovery</div>
+            <div class="feature-item"><span>🛠️</span> Admin Dashboard</div>
+            <div class="feature-item"><span>🔗</span> Watch Links</div>
+            <div class="feature-item"><span>🌍</span> Global Access Ready</div>
+        </div>
+    </section>
+
+    <!-- ── Footer ── -->
+    <footer class="footer">
+        Final unified streaming project with camera broadcasting, StreamHub, and admin control
+    </footer>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+    /**
+     * Navigate to watch page with the entered stream ID.
+     */
+    function goWatch() {
+        const input = document.getElementById('watch-stream-id');
+        let id = input.value.trim();
+        if (!id) {
+            input.focus();
+            input.style.borderColor = 'var(--color-error)';
+            setTimeout(() => input.style.borderColor = 'var(--color-border)', 1200);
+            return;
+        }
+        
+        // Extract stream ID if the user pasted a full URL (e.g. http://localhost:8080/watch/stream-1234)
+        const match = id.match(/stream-[a-zA-Z0-9\-]+/);
+        if (match) {
+            id = match[0];
+        }
+        
+        window.location.href = '/watch/' + id;
+    }
+
+</script>
+</body>
+</html>

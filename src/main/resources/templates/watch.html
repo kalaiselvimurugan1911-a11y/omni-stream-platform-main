@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="description" th:content="'Watch live stream ' + ${streamId} + ' — Live Broadcast System'"/>
+    <title th:text="'Watching ' + ${streamId} + ' — Live Broadcast System'">Watching — Live Broadcast System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📺</text></svg>"/>
+
+    <!-- Pass streamId to JavaScript safely via a data attribute -->
+    <meta id="stream-meta" th:attr="data-stream-id=${streamId}"/>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<div class="page">
+    <!-- ── Navbar ── -->
+    <nav class="navbar">
+        <a href="/" class="navbar-brand">
+            <div class="navbar-logo">📡</div>
+            <span class="navbar-title">LiveBroadcast</span>
+        </a>
+        <div class="navbar-links">
+            <span id="nav-status-badge" class="badge badge-waiting">⏳ Connecting...</span>
+        </div>
+    </nav>
+
+    <!-- ── Watch Layout ── -->
+    <main class="watch-layout" style="padding-top:1.5rem;">
+
+        <!-- Stream header -->
+        <div class="watch-header">
+            <div>
+                <h1 class="watch-title">
+                    📺 Live Stream
+                    <code style="
+                        font-size:0.85rem; color:var(--color-accent);
+                        background:var(--color-bg-2); padding:3px 8px;
+                        border-radius:var(--radius-sm); margin-left:0.5rem;
+                    " id="stream-id-label">loading...</code>
+                </h1>
+            </div>
+            <div style="display:flex; gap:0.75rem; align-items:center;">
+                <span id="live-badge-nav" class="badge badge-waiting hidden">LIVE</span>
+                <span id="viewer-chip-nav" class="badge badge-success hidden">
+                    👥 <span id="nav-viewer-count">0</span> watching
+                </span>
+            </div>
+        </div>
+
+        <!-- Video Player Section -->
+        <div class="watch-video-section">
+
+            <!-- ── Loading State ── -->
+            <div id="state-loading" style="
+                display:flex; flex-direction:column; align-items:center;
+                justify-content:center; min-height:320px; gap:1rem; text-align:center;
+            ">
+                <div class="spinner"></div>
+                <p style="color:var(--text-secondary);">Connecting to stream...</p>
+            </div>
+
+            <!-- ── Video Player (shown when connected) ── -->
+            <div id="state-playing" class="hidden">
+                <div class="video-wrapper">
+                    <video
+                        id="remote-video"
+                        autoplay
+                        playsinline
+                        style="width:100%; height:100%; object-fit:contain; background:#000;"
+                    ></video>
+
+                    <!-- Video overlay -->
+                    <div class="video-overlay">
+                        <div class="video-overlay-top">
+                            <span class="badge badge-live" id="live-badge-video">LIVE</span>
+                            <span class="viewer-chip">
+                                👥 <span id="video-viewer-count">0</span> watching
+                            </span>
+                        </div>
+                        <div class="video-overlay-bottom">
+                            <span style="
+                                color:rgba(255,255,255,0.7); font-size:0.75rem;
+                                background:rgba(0,0,0,0.5); padding:3px 8px;
+                                border-radius:4px;
+                            " id="stream-id-overlay"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reconnect indicator -->
+                <div id="reconnect-banner" class="hidden" style="
+                    margin-top:0.75rem; background:rgba(245,158,11,0.1);
+                    border:1px solid rgba(245,158,11,0.3); border-radius:var(--radius-md);
+                    padding:0.75rem 1rem; display:flex; align-items:center; gap:0.75rem;
+                ">
+                    <div class="spinner" style="width:20px;height:20px;border-width:2px;"></div>
+                    <span style="color:#fbbf24; font-size:0.85rem;">
+                        Connection interrupted — reconnecting in <strong id="reconnect-countdown">5</strong>s...
+                    </span>
+                </div>
+            </div>
+
+            <!-- ── Offline State ── -->
+            <div id="state-offline" class="hidden stream-offline">
+                <div class="stream-offline-icon">📡</div>
+                <h2>Broadcast Offline</h2>
+                <p>
+                    Stream <code style="color:var(--color-accent);" id="offline-stream-id"></code>
+                    is not currently live or has ended.
+                </p>
+                <div style="display:flex; gap:0.75rem; flex-wrap:wrap; justify-content:center; margin-top:0.5rem;">
+                    <button class="btn btn-primary" onclick="retryConnection()">🔄 Try Again</button>
+                    <a href="/" class="btn btn-ghost">← Go Home</a>
+                </div>
+            </div>
+
+            <!-- ── Error State ── -->
+            <div id="state-error" class="hidden stream-offline">
+                <div class="stream-offline-icon">⚠️</div>
+                <h2>Connection Error</h2>
+                <p id="error-message">Something went wrong while connecting to the stream.</p>
+                <div style="display:flex; gap:0.75rem; flex-wrap:wrap; justify-content:center; margin-top:0.5rem;">
+                    <button class="btn btn-primary" onclick="retryConnection()">🔄 Retry</button>
+                    <a href="/" class="btn btn-ghost">← Go Home</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stream Info Row -->
+        <div id="stream-info-row" class="hidden" style="
+            width:100%; display:flex; gap:1rem; flex-wrap:wrap; justify-content:center;
+        ">
+            <div class="info-card" style="flex:1; min-width:200px;">
+                <div class="info-card-title">Stream Quality</div>
+                <div class="stat-value" id="stat-resolution">—</div>
+                <div class="stat-label">Resolution</div>
+            </div>
+            <div class="info-card" style="flex:1; min-width:200px;">
+                <div class="info-card-title">Viewers</div>
+                <div class="stat-value" id="stat-viewers">—</div>
+                <div class="stat-label">Live viewers</div>
+            </div>
+            <div class="info-card" style="flex:1; min-width:200px; max-width:300px;">
+                <div class="info-card-title">Share This Stream</div>
+                <div class="link-box" id="share-link-box">
+                    <span class="link-text" id="share-link-text">—</span>
+                    <button class="btn btn-ghost btn-icon" onclick="copyShareLink()"
+                            style="padding:4px 10px; font-size:0.8rem;" id="btn-share-copy">
+                        📋
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- SockJS + STOMP -->
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+<!-- Watch logic -->
+<script th:src="@{/js/watch.js}"></script>
+</body>
+</html>
